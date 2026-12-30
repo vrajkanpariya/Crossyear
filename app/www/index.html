@@ -583,6 +583,26 @@ body{letter-spacing:-.006em;font-feature-settings:"ss01" 0}
 .scard h2{font-weight:700}
 .hint,.sub,.scard .sub,.goal .gs,.tile span,.sugg p,.intro-slide p{letter-spacing:0;line-height:1.45}
 .bar button,.seg button,#todayBtn{letter-spacing:-.01em}
+
+/* =================== press feel: every tap answers back =================== */
+@media (prefers-reduced-motion:no-preference){
+  button,.cell,[role="button"],a.btn{transition:transform .32s cubic-bezier(.34,1.56,.64,1),background-color .2s,box-shadow .2s,opacity .2s}
+  .is-pressed{transform:scale(.94)!important;transition:transform .09s cubic-bezier(.2,.8,.2,1)!important}
+  .cell.is-pressed{transform:scale(.86)!important}
+  .chip.is-pressed,.presets button.is-pressed,.types button.is-pressed,.seg button.is-pressed{transform:scale(.92)!important}
+  .bar .is-pressed,#todayBtn.is-pressed{transform:scale(.95)!important}
+  /* a day you just crossed off: pop plus a soft ring */
+  .cell.pop{animation:cellPop .5s cubic-bezier(.34,1.56,.64,1)}
+  .cell.pop::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%);opacity:0;animation:ringOut .55s ease-out;pointer-events:none}
+  @keyframes cellPop{0%{transform:scale(.7)}55%{transform:scale(1.14)}100%{transform:scale(1)}}
+  @keyframes ringOut{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
+}
+.cell{position:relative}
+/* ripple on the main red and black buttons */
+.rip-host{position:relative;overflow:hidden;isolation:isolate}
+.rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.28;transform:scale(0);animation:rip .55s cubic-bezier(.2,.8,.2,1) forwards;z-index:0}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rip{display:none}}
 /* =================== AI goal coach (small Claude chat) =================== */
 .coach-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sig) 30%,var(--rule));background:color-mix(in srgb,var(--sig) 7%,var(--paper));color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
 .coach-btn small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:1px}
@@ -1223,6 +1243,32 @@ function showToast(msg,action,fn){var t=$("toast");if(!t)return;t.textContent=ms
   if(action&&fn){var b=document.createElement("button");b.type="button";b.className="toast-act";b.textContent=action;b.onclick=function(){t.hidden=true;clearTimeout(toastTimer);fn()};t.appendChild(b)}
   t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.hidden=true},action?5000:3200)}
 
+
+/* ---------- press feel: squeeze on touch, spring on release, ripple + a light tap ---------- */
+(function(){
+  var SEL='button,.cell,[role="button"],a.btn,.setlink';
+  var RIP='#todayBtn,.btn.primary,.go,.emptygo,.intro-next,.coach-form button,.review-go,.goal';
+  var still=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cur=null,lastTick=0;
+  function release(){if(cur){var c=cur;cur=null;c.classList.remove("is-pressed")}}
+  document.addEventListener("pointerdown",function(e){
+    if(e.button>0)return;
+    var t=e.target.closest&&e.target.closest(SEL);if(!t||t.disabled)return;
+    release();cur=t;t.classList.add("is-pressed");
+    if(Date.now()-lastTick>60){lastTick=Date.now();try{if(NATIVE&&P.Haptics&&P.Haptics.selectionChanged){P.Haptics.selectionStart&&P.Haptics.selectionStart();P.Haptics.selectionChanged()}else if(navigator.vibrate)navigator.vibrate(4)}catch(_){}}
+    if(!still&&t.matches(RIP)){
+      var r=t.getBoundingClientRect(),d=Math.max(r.width,r.height)*2.2,sp=document.createElement("span");
+      sp.className="rip";sp.style.width=sp.style.height=d+"px";
+      sp.style.left=(e.clientX-r.left-d/2)+"px";sp.style.top=(e.clientY-r.top-d/2)+"px";
+      t.classList.add("rip-host");t.appendChild(sp);setTimeout(function(){sp.remove()},600);
+    }
+  },{passive:true});
+  ["pointerup","pointercancel","dragstart"].forEach(function(ev){document.addEventListener(ev,release,{passive:true})});
+  document.addEventListener("pointermove",function(e){if(cur&&!cur.contains(document.elementFromPoint(e.clientX,e.clientY)))release()},{passive:true});
+  window.addEventListener("blur",release);
+  /* keyboard: Space/Enter press feels the same */
+  document.addEventListener("keydown",function(e){if((e.key===" "||e.key==="Enter")&&document.activeElement&&document.activeElement.matches&&document.activeElement.matches(SEL)){document.activeElement.classList.add("is-pressed");var a=document.activeElement;setTimeout(function(){a.classList.remove("is-pressed")},120)}});
+})();
 /* ---------- welcome tour: shown once to each new account, and from Settings ---------- */
 var introAt=0,introTimers=[];
 function introGo(i){
