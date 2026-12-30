@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="w_bg">#111113</color><color name="w_text">#F2F2F2</color><color name="w_muted">#8E8E93</color>
+    <color name="w_cell">#2A2A2D</color><color name="w_cell_future">#1C1C1F</color>
+</resources>

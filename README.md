@@ -22,6 +22,10 @@ web/                     The whole web app (single-file HTML/CSS/JS) and static 
   support.html           Help & FAQ
   privacy.html           Privacy policy
   dashboard.html         Owner-only usage dashboard (data via owner-only RPC)
+app/                     iPhone and Android app (Capacitor), bundle id com.kanpariya.crossyear
+  www/                   The web app copied in for the phone builds
+  ios/, android/         Native projects, including the home-screen widgets
+  GUIDE.md               How to build, sign and publish the phone apps
 supabase/
   migrations/            Database schema, row-level security, triggers and RPCs
   functions/coach/       Edge Function for the AI coach (calls the Anthropic API)
@@ -30,6 +34,7 @@ supabase/
 ## Running it
 
 - **Web:** it's static. Serve `web/` with any static host. Production runs on Cloudflare Pages (project `crossday`) with the custom domains `crossyear.com` and `www.crossyear.com`.
+- **Phone apps:** in `app/`, run `npm install`, then `npx cap sync` and open `ios/App/App.xcworkspace` in Xcode or `android/` in Android Studio. See `app/GUIDE.md`.
 - **Backend:** Supabase (auth, Postgres with row-level security, realtime, edge functions). Apply `supabase/migrations` in order.
 - **AI coach:** deploy `supabase/functions/coach` and set the Edge Function secret `ANTHROPIC_API_KEY`. Each user gets 20 messages a day.
 
