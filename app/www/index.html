@@ -603,6 +603,31 @@ body{letter-spacing:-.006em;font-feature-settings:"ss01" 0}
 .rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.28;transform:scale(0);animation:rip .55s cubic-bezier(.2,.8,.2,1) forwards;z-index:0}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 @media (prefers-reduced-motion:reduce){.rip{display:none}}
+
+/* =================== welcome: try first, sign up later =================== */
+.auth .promise{display:flex;flex-wrap:wrap;gap:6px;margin:-10px 0 0;padding:0;list-style:none}
+.auth .promise li{font-size:12.5px;font-weight:600;color:var(--ink);background:var(--red-soft);color:var(--red-deep);padding:5px 10px;border-radius:999px}
+.auth .welcome-actions{display:flex;flex-direction:column;gap:10px}
+.auth .go small{display:block;font-size:12px;font-weight:500;opacity:.85;margin-top:1px}
+.auth #guestBtn{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.auth .oauth{height:52px;border-radius:14px;border:1px solid var(--hair);background:#fff;color:var(--ink);font-size:15.5px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px}
+.auth .oauth.apple{background:#000;color:#fff;border-color:#000}
+.auth .email-link,.auth .back-link{align-self:center;font-size:14px;color:var(--muted);padding:8px;border:0;background:none}
+.auth .email-link{text-decoration:underline;text-underline-offset:3px}
+.auth .emailbox{display:flex;flex-direction:column;gap:16px}
+.auth .emailbox[hidden]{display:none}
+.auth .emailbox .go{background:var(--ink);box-shadow:none}
+.auth .emailbox .go:hover{background:#333}
+.auth .saving-note{font-size:14px;line-height:1.4;padding:12px 14px;border-radius:14px;background:var(--red-soft);color:var(--red-deep);font-weight:500}
+.auth.saving .welcome-actions #guestBtn,.auth.saving .welcome-actions .email-link{display:none}
+html.dark .auth .oauth:not(.apple){background:#1c1c1e;color:#fff;border-color:#333}
+html.dark .auth .oauth.apple{background:#fff;color:#000;border-color:#fff}
+/* guest card in the app */
+.guestcard{display:flex;align-items:center;gap:12px;margin:2px 0 12px;padding:12px 14px;border-radius:18px;border:1px dashed color-mix(in srgb,var(--sig) 40%,var(--rule));background:color-mix(in srgb,var(--sig) 5%,var(--paper))}
+.guestcard p{flex:1;margin:0;font-size:13.5px;line-height:1.35;color:var(--muted)}
+.guestcard p b{color:var(--ink)}
+.guestcard button{flex:none;border:0;border-radius:12px;background:var(--sig);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:10px 14px;cursor:pointer}
+.guestcard.strong{border-style:solid}
 /* =================== AI goal coach (small Claude chat) =================== */
 .coach-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sig) 30%,var(--rule));background:color-mix(in srgb,var(--sig) 7%,var(--paper));color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
 .coach-btn small{display:block;font-weight:400;font-size:12.5px;color:var(--muted);margin-top:1px}
@@ -824,6 +849,15 @@ img,svg{max-width:100%}
   <div class="gridcap"><span>Day <b id="authDone">0</b> of <span id="authTotal">365</span></span><span><b id="authLeft">0</b> days left this year</span></div>
   <h1>Show up. <em>Cross&nbsp;it&nbsp;off.</em></h1>
   <p class="lede" id="authLede">Every run, every page, every workout. One year, one grid.</p>
+  <ul class="promise" aria-label="What you get"><li>Free</li><li>No ads</li><li>Private</li><li>Works offline</li></ul>
+  <div class="welcome-actions" id="welcomeActions">
+    <button class="go" type="button" id="guestBtn">Start now<small>No account needed</small></button>
+    <button class="oauth" type="button" id="googleBtn" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>Continue with Google</button>
+    <button class="oauth apple" type="button" id="appleBtn" hidden><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9a4.8 4.8 0 0 0-3.8-2c-1.6-.2-3.1.9-3.9.9s-2-.9-3.4-.9a5 5 0 0 0-4.2 2.6c-1.8 3.1-.5 7.7 1.3 10.2.8 1.2 1.8 2.6 3.1 2.6s1.7-.8 3.2-.8 1.9.8 3.2.8 2.2-1.3 3-2.5c.9-1.4 1.3-2.7 1.3-2.8 0 0-2.6-1-2.6-4.2zM13.9 5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1.1.1 2.1-.6 2.8-1.4z"/></svg>Continue with Apple</button>
+    <button class="link email-link" type="button" id="emailBtn">I have an account · Sign in with email</button>
+  </div>
+  <div class="saving-note" id="savingNote" hidden></div>
+  <div class="emailbox" id="emailBox" hidden>
   <div class="switch" id="authSwitch" role="tablist" aria-label="Sign in or create an account">
     <span class="knob" aria-hidden="true"></span>
     <button type="button" role="tab" id="tabIn" aria-selected="true">Sign in</button>
@@ -837,6 +871,8 @@ img,svg{max-width:100%}
     <div class="row2"><button class="link" type="button" id="forgot">Forgot password?</button><span></span></div>
     <div class="msg" id="authMsg" role="status" aria-live="polite"></div>
   </form>
+  <button class="link back-link" type="button" id="backGuest" hidden>‹ Back to my grid</button>
+  </div>
   <div class="fine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Your entries are private to your account and sync across your devices.</div>
 </section>
 <main class="page" id="app" hidden>
@@ -878,6 +914,7 @@ img,svg{max-width:100%}
       <span class="meta-l"><span id="stats"></span><span class="streak" id="streakCard" hidden><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.1 5.1-2.7 6.9C7.7 10.6 6 12.4 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.6-1.3-4.6-2.6-6.2-.3 1.6-1 2.7-2.1 3.3.4-3.6-.6-7.5-1.3-10.3z"/></svg><b id="streakNow">0</b><span class="vh" id="streakSub"></span></span></span>
       <span><span id="status"></span> <button class="link" id="editAct" type="button">Edit</button></span>
     </div>
+    <div id="guestSlot"></div>
     <div id="reviewSlot"></div>
     <div id="goalSlot"></div>
     <div class="grid" id="grid" role="group" aria-label="Year grid"></div>
@@ -1037,7 +1074,7 @@ function usagePlatform(){if(NATIVE){try{var p=CAP.getPlatform();if(p==="ios"||p=
   return (window.matchMedia&&matchMedia("(pointer:coarse)").matches)?"web-mobile":"web-desktop"}
 function logUsage(kind){try{
   var signed=false;try{signed=Object.keys(localStorage).some(function(x){return /^sb-.*-auth-token$/.test(x)})}catch(e){}
-  sb.from("app_opens").insert({kind:kind,platform:usagePlatform(),device:usageDevice(),signed_in:kind==="open"?signed:true}).then(function(){},function(){});
+  sb.from("app_opens").insert({kind:kind,platform:usagePlatform(),device:usageDevice(),signed_in:(kind==="signin"||kind==="signup")?true:signed}).then(function(){},function(){});
 }catch(e){}}
 function logOpen(){var t=Date.now();if(t-lastOpenLog<USAGE_EVERY)return;lastOpenLog=t;logUsage("open")}
 setTimeout(logOpen,800);
@@ -1050,7 +1087,7 @@ var pendingSaves=0,outbox=[],flushing=false,lastLocalSave=0,flushTimer=null;
 function obKey(){return "outbox:"+(user?user.id:"anon")}
 function obLoad(){outbox=lsGet(obKey())||[];pendingSaves=outbox.length}
 function obSave(){lsSet(obKey(),outbox);pendingSaves=outbox.length}
-function push(op){outbox.push(op);obSave();cacheSoon();flush()}
+function push(op){if(user&&user.guest){cacheSoon();return}outbox.push(op);obSave();cacheSoon();flush()}
 function runOp(op){
   if(op.t==="ue")return sb.from("entries").upsert(op.rows,{onConflict:"activity_id,day"});
   if(op.t==="de")return sb.from("entries").delete().eq("activity_id",op.a).in("day",op.days);
@@ -1065,7 +1102,7 @@ function isNetErr(e){
   return !e||/fetch|network|load failed|timed? ?out|offline|connection/i.test(m)||e.code===""||e.status===0;
 }
 async function flush(){
-  if(flushing||!user)return;
+  if(flushing||!user||user.guest)return;
   if(!outbox.length){return}
   flushing=true;clearTimeout(flushTimer);setStatus("Saving…");
   while(outbox.length){
@@ -1132,7 +1169,7 @@ function saveMeta(){
   saveSettings();afterChange();
 }
 function saveSettings(){
-  if(!user)return;
+  if(!user||user.guest)return;
   var row={user_id:user.id,signature_color:state.sig,theme:document.documentElement.classList.contains("dark")?"dark":"light",updated_at:new Date().toISOString()};
   push({t:"us",row:row});
 }
@@ -1387,6 +1424,7 @@ function renderYear(a){
   $("streakSub").textContent=(si.today?"Crossed off today":"Cross off today to keep it going")+" · best "+si.best+(si.best===1?" day":" days");
   sc.title=si.cur+"-day streak · "+$("streakSub").textContent;sc.setAttribute("aria-label",si.cur+" day streak. "+$("streakSub").textContent);
 
+  guestCard($("guestSlot"));
   reviewCard($("reviewSlot"));
   goalCard(a,$("goalSlot"));
   var g=$("grid");g.textContent="";
@@ -1715,6 +1753,7 @@ function coachButton(){
   b.onclick=function(){openCoach()};return b;
 }
 function openCoach(){
+  if(user&&user.guest){needAccount("The AI coach");return}
   openSheet(function(s){
     s.classList.add("coach");
     var head=el("div","coach-head");
@@ -1946,6 +1985,7 @@ function reviewCard(box){
 
 /* ---------- send feedback: goes to the Crossyear team, no email needed ---------- */
 function openFeedback(){
+  if(user&&user.guest){needAccount("Sending feedback");return}
   var kind="idea";
   openSheet(function(s){
     s.appendChild(el("h3",null,"Send feedback"));
@@ -1974,6 +2014,79 @@ function openFeedback(){
     });
     s.appendChild(f);setTimeout(function(){ta.focus()},40);
   });
+}
+
+/* ---------- guest mode: try Crossyear first, save it to an account later ---------- */
+var GUEST={id:"guest",guest:true,email:""};
+function guestDays(){var n=0;Object.keys(state.docs).forEach(function(k){var m=state.docs[k];Object.keys(m||{}).forEach(function(x){if(getE(m,x))n++})});return n}
+function startGuest(){lsSet("guest",1);logUsage("guest");startFor(GUEST)}
+function guestCard(box){
+  box.textContent="";if(!user||!user.guest||!state.activities.length)return;
+  var n=guestDays(),c=el("div","guestcard"+(n>=3?" strong":""));
+  var p=el("p");
+  if(n>=3){p.appendChild(document.createTextNode("You've crossed off "));p.appendChild(el("b",null,n+" days"));p.appendChild(document.createTextNode(". Save them with a free account so you never lose them."))}
+  else{p.appendChild(document.createTextNode("Saved on this device only. "));p.appendChild(el("b",null,"Create a free account"));p.appendChild(document.createTextNode(" to sync and keep it safe."))}
+  var b=el("button",null,"Save my progress");b.type="button";b.onclick=function(){openSaveProgress()};
+  c.appendChild(p);c.appendChild(b);box.appendChild(c);
+}
+function needAccount(what){
+  openSheet(function(s){
+    s.appendChild(el("h3",null,"Create a free account"));
+    s.appendChild(el("p","hint",what+" needs a free account. Everything you've logged so far comes with you."));
+    var row=el("div","row"),cn=el("button","btn","Not now");cn.type="button";cn.onclick=closeSheet;
+    var ok=el("button","btn primary","Create account");ok.type="button";ok.onclick=function(){closeSheet();openSaveProgress()};
+    row.appendChild(cn);row.appendChild(ok);s.appendChild(row);
+  });
+}
+function openSaveProgress(){
+  show(false);var n=guestDays();
+  $("auth").classList.add("saving");
+  var note=$("savingNote");note.hidden=false;
+  note.textContent=n?"Create an account to keep your "+n+(n===1?" day":" days")+" and sync across devices.":"Create an account to keep your activities and sync across devices.";
+  openEmail("up");$("backGuest").hidden=false;
+  setTimeout(function(){$("email").focus()},60);
+}
+function openEmail(mode){$("emailBox").hidden=false;$("emailBtn").hidden=true;setMode(mode||"in")}
+function welcomeMode(){
+  var a=$("auth");a.classList.remove("saving");$("savingNote").hidden=true;$("backGuest").hidden=!lsGet("guest");
+  $("emailBox").hidden=true;$("emailBtn").hidden=false;
+}
+$("guestBtn").onclick=function(){startGuest()};
+$("emailBtn").onclick=function(){openEmail("in")};
+$("backGuest").onclick=function(){welcomeMode();if(user&&user.guest){show(true);render()}else startFor(GUEST)};
+/* one-tap sign-in: the buttons show only once the provider is switched on in Supabase (and not inside the phone app yet) */
+(function(){
+  if(NATIVE)return;
+  fetch(SB_URL+"/auth/v1/settings",{headers:{apikey:SB_KEY}}).then(function(r){return r.json()}).then(function(cfg){
+    var ex=(cfg&&cfg.external)||{};
+    if(ex.google)$("googleBtn").hidden=false;
+    if(ex.apple)$("appleBtn").hidden=false;
+  }).catch(function(){});
+})();
+function oauth(provider){
+  logUsage("oauth_"+provider);
+  sb.auth.signInWithOAuth({provider:provider,options:{redirectTo:WEB_URL}}).then(function(r){if(r&&r.error)authMsg(isNetErr(r.error)?NET_MSG:r.error.message,true)});
+}
+$("googleBtn").onclick=function(){oauth("google")};
+$("appleBtn").onclick=function(){oauth("apple")};
+/* the first time a real account starts on this device, bring the guest's activities and days with it */
+async function importGuest(){
+  if(!user||user.guest)return;
+  var g=lsGet("cache:guest");if(!g||!g.a||!g.a.length){return}
+  var acts=g.a.map(function(a,i){return {id:a.id,name:a.name,type:a.type||"done",unit:a.unit||"",mark:a.mark||"",archived:!!a.archived,position:i,goal:a.goal||null}});
+  var types={};g.a.forEach(function(a){types[a.id]=a.type||"done"});
+  var ents=[];
+  Object.keys(g.d||{}).forEach(function(k){
+    var cut=k.lastIndexOf("_"),id=k.slice(0,cut),y=+k.slice(cut+1),m=g.d[k]||{},t=types[id];if(!t)return;
+    Object.keys(m).forEach(function(key){var e=m[key];if(!e||typeof e!=="object")return;
+      ents.push({activity_id:id,day:dayOf(y,key),value:(t==="number"||t==="duration")&&hasV(e)?String(+e.v):"",time_of_day:t==="time"&&hasV(e)?e.v:"",note:e.n||""})});
+  });
+  var r=await withTimeout(sb.rpc("import_guest_data",{p:{activities:acts,entries:ents}}),20000);
+  if(r&&r.error){try{console.warn("Crossyear: guest import failed",r.error)}catch(_){}return}
+  try{localStorage.removeItem("cd:cache:guest");localStorage.removeItem("cd:guest");localStorage.removeItem("cd:intro:guest")}catch(_){}
+  logUsage("guest_saved");
+  await syncNow(true);render();
+  showToast(ents.length?"Your "+ents.length+(ents.length===1?" day is":" days are")+" saved to your account.":"Your activities are saved to your account.");
 }
 function openActivity(a){
   var isNew=!a,color=a?a.color:COLORS[state.activities.length%COLORS.length],type=a?(a.type||"done"):"done";
@@ -2142,11 +2255,17 @@ function openColors(){
     fb.onclick=function(){openFeedback()};c5.appendChild(fb);s.appendChild(c5);
     // account
     var c4=el("div","setsec");c4.appendChild(el("h4",null,"Account"));
+    if(user&&user.guest){
+      var gm=el("div","setrow");gm.appendChild(el("span",null,"Not signed in · saved on this device"));c4.appendChild(gm);
+      var sv=el("button","setbtn");sv.type="button";sv.innerHTML="Create account / Sign in<span aria-hidden=\"true\">›</span>";
+      sv.onclick=function(){closeSheet();openSaveProgress()};c4.appendChild(sv);
+    }else{
     var em=el("div","setrow");em.appendChild(el("span",null,user?user.email:""));c4.appendChild(em);
     var out=el("button","setbtn");out.type="button";out.textContent="Sign out";
     out.onclick=function(){closeSheet();sb.auth.signOut()};c4.appendChild(out);
     var del=el("button","setbtn danger");del.type="button";del.textContent="Delete account";
     del.onclick=openDeleteAccount;c4.appendChild(del);
+    }
     var links=el("div","setlinks");
     var pr=el("a",null,"Privacy");pr.href=WEB_URL+"/privacy.html";pr.target="_blank";pr.rel="noopener";
     var su=el("a",null,"Help & support");su.href=WEB_URL+"/support.html";su.target="_blank";su.rel="noopener";
@@ -2180,6 +2299,7 @@ function openDeleteAccount(){
 }
 async function exportCSV(btn){
   if(!user)return;
+  if(user.guest){needAccount("Exporting your data");return}
   var old=btn.innerHTML;btn.textContent="Preparing…";btn.disabled=true;
   try{
     var rows=[],start=0,size=1000;
@@ -2228,7 +2348,8 @@ setTheme(lsGet("theme3")==="dark");
 
 /* ---------- start ---------- */
 var ui=lsGet("ui");if(ui){if(ui.active)state.active=ui.active;if(ui.view==="month"||ui.view==="stats")state.view=ui.view}
-function show(app){$("app").hidden=!app;$("auth").hidden=app}
+var welcomeLogged=false;
+function show(app){$("app").hidden=!app;$("auth").hidden=app;if(!app&&!welcomeLogged&&!(user&&user.guest)){welcomeLogged=true;logUsage("welcome")}}
 
 async function startFor(u){
   if(user&&user.id===u.id)return;
@@ -2244,6 +2365,7 @@ async function startFor(u){
     state.ready=true;
   }
   show(true);render();
+  if(u.guest){state.ready=true;render();maybeIntro();afterChange();return}
   setStatus(c?"":"Loading…");
   try{
     var st=await Promise.race([sb.from("settings").select("signature_color,theme").maybeSingle(),new Promise(function(_,no){setTimeout(function(){no(new Error("timed out"))},4000)})]);
@@ -2254,7 +2376,9 @@ async function startFor(u){
   }catch(e){}
   await flush();
   await syncNow(true);
-  state.ready=true;render();maybeIntro();
+  state.ready=true;render();
+  await importGuest();
+  maybeIntro();
   if(!c&&!state.activities.length&&(failed||!navigator.onLine)){
     state.ready=false;render();
     var lp=document.querySelector("#loadingView p");if(lp)lp.textContent="Can't reach Crossyear right now. We'll keep trying…";
@@ -2273,7 +2397,7 @@ function scheduleSync(delay){
   syncTimer=setTimeout(syncNow,delay==null?700:delay);
 }
 async function syncNow(first){
-  if(!user||syncing)return;
+  if(!user||user.guest||syncing)return;
   // never pull while our own saves are in flight, or while a pop-up is open mid-edit
   if(pendingSaves>0||(!first&&sheetOpen())){scheduleSync(1200);return}
   syncing=true;
@@ -2321,7 +2445,7 @@ async function fetchEntries(from,to){
   return rows;
 }
 function startLive(){
-  stopLive();
+  stopLive();if(!user||user.guest)return;
   channel=sb.channel("crossyear-"+user.id)
     .on("postgres_changes",{event:"*",schema:"public",table:"entries",filter:"user_id=eq."+user.id},function(){scheduleSync()})
     .on("postgres_changes",{event:"*",schema:"public",table:"activities",filter:"user_id=eq."+user.id},function(){scheduleSync()})
@@ -2339,13 +2463,13 @@ window.addEventListener("offline",function(){setStatus("Offline · changes are s
 // safety net while the app stays open: a quiet check every 30 seconds
 setInterval(function(){if(document.visibilityState==="visible")scheduleSync(0)},30000);
 
-function signedOut(){user=null;stopLive();show(false);authMsg("");clearReminders();pushWidget(true)}
+function signedOut(){user=null;stopLive();show(false);authMsg("");clearReminders();pushWidget(true);welcomeMode()}
 
 sb.auth.onAuthStateChange(function(event,session){
   setTimeout(function(){
     if(event==="PASSWORD_RECOVERY"){enterRecovery();return}
     if(recovering)return;
-    if(session&&session.user)startFor(session.user); else signedOut();
+    if(session&&session.user)startFor(session.user); else if(!(user&&user.guest))signedOut();
   },0);
 });
 
@@ -2358,6 +2482,7 @@ sb.auth.onAuthStateChange(function(event,session){
     var s=k?JSON.parse(localStorage.getItem(k)):null;
     var u=s&&(s.user||(s.currentSession&&s.currentSession.user));
     if(u&&u.id&&!/type=recovery/.test(location.hash))startFor(u);
+    else if(lsGet("guest")&&!/type=recovery|access_token|code=/.test(location.hash+location.search))startFor(GUEST);
     else setTimeout(fallback,1200);
   }catch(e){setTimeout(fallback,1200)}
   setTimeout(fallback,4000);
@@ -2374,7 +2499,7 @@ function setMode(m){
   $("tabIn").setAttribute("aria-selected",m==="in");$("tabUp").setAttribute("aria-selected",m==="up");
   $("goBtn").textContent=m==="in"?"Sign in":"Create account";
   $("password").setAttribute("autocomplete",m==="in"?"current-password":"new-password");
-  $("pwLabel").textContent=m==="in"?"Password":"Choose a password (6+ characters)";
+  $("pwLabel").textContent=m==="in"?"Password":"Choose a password (8+ characters)";
   $("forgot").style.visibility=m==="in"?"visible":"hidden";
   authMsg("");
 }
@@ -2402,15 +2527,16 @@ $("authForm").addEventListener("submit",async function(e){
   if(authMode==="in"){
     authMsg("Signing in…");
     var r=await withTimeout(sb.auth.signInWithPassword({email:email,password:pw}));btn.disabled=false;
+    if(r.error)logUsage("signin_error");
     if(r.error&&isNetErr(r.error))authMsg(NET_MSG,true);
     else if(r.error)authMsg(/confirm/i.test(r.error.message)?"Confirm your email first: open the link we sent you, then sign in.":"That email and password don't match. Try again, or create an account.",true);
     else{authMsg("");logUsage("signin")}
   }else{
-    authMsg("Creating your account…");
+    authMsg("Creating your account…");logUsage("signup_start");
     var r2=await withTimeout(sb.auth.signUp({email:email,password:pw,options:{emailRedirectTo:WEB_URL}}));btn.disabled=false;
-    if(r2.error){authMsg(isNetErr(r2.error)?NET_MSG:r2.error.message,true);return}
+    if(r2.error){logUsage("signup_error");authMsg(isNetErr(r2.error)?NET_MSG:r2.error.message,true);return}
     logUsage("signup");
-    if(!r2.data.session){authMsg("Almost there. Open the link we emailed to "+email+", then sign in here.");setMode("in");$("email").value=email}
+    if(!r2.data.session){authMsg("Almost there. Open the link we emailed to "+email+", then sign in here."+(lsGet("cache:guest")?" Your grid stays safe on this device until then.":""));setMode("in");$("email").value=email}
   }
 });
 $("forgot").onclick=async function(){

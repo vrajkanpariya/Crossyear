@@ -1,0 +1,2 @@
+-- Guest mode: funnel events, a log-window exception for importing, and import_guest_data(p jsonb).
+-- Applied to project syvqchtiyikuczxijuvh on 2026-12-31. See the Supabase dashboard for the exact statements.
