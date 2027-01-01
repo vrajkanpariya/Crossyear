@@ -628,31 +628,6 @@ html.dark .auth .oauth.apple{background:#fff;color:#000;border-color:#fff}
 .guestcard p b{color:var(--ink)}
 .guestcard button{flex:none;border:0;border-radius:12px;background:var(--sig);color:#fff;font:inherit;font-size:14px;font-weight:600;padding:10px 14px;cursor:pointer}
 .guestcard.strong{border-style:solid}
-
-/* =================== activity cards =================== */
-.acts{display:flex;flex-direction:column;gap:8px;min-width:0}
-.acts-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);padding:0 2px}
-.acts-head b{color:var(--ink);font-weight:700}
-.acts-head .all b{color:var(--sig)}
-.acts-add{border:0;background:none;color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;padding:6px 2px;cursor:pointer}
-.acts-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px;overscroll-behavior-x:contain}
-.acts-strip::-webkit-scrollbar{display:none}
-.act{position:relative;flex:0 0 auto;width:124px;scroll-snap-align:start}
-.act-main{width:100%;height:100%;min-height:98px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 12px 11px;border-radius:18px;border:1px solid var(--rule);background:var(--glass, var(--surface));color:var(--ink);font:inherit;cursor:pointer}
-.act-ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:15px;font-weight:700;background:var(--empty);color:var(--ink);margin-bottom:4px;line-height:1}
-.act-name{font-size:15px;font-weight:650;letter-spacing:-.015em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:2px}
-.act-meta{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.act-flame svg{width:12px;height:12px;fill:var(--sig);display:block}
-.act.on .act-main{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.act.on .act-ic{background:color-mix(in srgb,var(--paper) 16%,transparent);color:var(--paper)}
-.act.on .act-meta{color:color-mix(in srgb,var(--paper) 70%,transparent)}
-.act-tick{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rule);background:transparent;color:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
-.act-tick svg{width:15px;height:15px}
-.act.on .act-tick{border-color:color-mix(in srgb,var(--paper) 35%,transparent)}
-.act.done .act-tick{background:var(--sig);border-color:var(--sig);color:#fff}
-@media (hover:hover){.act-tick:hover{border-color:var(--sig)}.act:not(.done) .act-tick:hover{color:var(--sig)}}
-@media (prefers-reduced-motion:no-preference){.act.done .act-tick svg{animation:tickIn .35s cubic-bezier(.34,1.56,.64,1)}@keyframes tickIn{from{transform:scale(.3)}to{transform:none}}}
-@media (min-width:768px){.acts-strip{margin:0;padding:2px 0 6px;flex-wrap:wrap;overflow:visible}}
 #guestSlot:empty,#reviewSlot:empty,#goalSlot:empty{display:none}
 /* =================== AI goal coach (small Claude chat) =================== */
 .coach-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--sig) 30%,var(--rule));background:color-mix(in srgb,var(--sig) 7%,var(--paper));color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
@@ -935,7 +910,7 @@ img,svg{max-width:100%}
   </section>
 
   <div class="view" id="yearView">
-    <div class="acts" id="chips"></div>
+    <div class="chips" id="chips"></div>
     <div class="meta">
       <span class="meta-l"><span id="stats"></span><span class="streak" id="streakCard" hidden><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c.6 3.2-1.1 5.1-2.7 6.9C7.7 10.6 6 12.4 6 15.2 6 18.9 8.7 22 12 22s6-3.1 6-6.8c0-2.6-1.3-4.6-2.6-6.2-.3 1.6-1 2.7-2.1 3.3.4-3.6-.6-7.5-1.3-10.3z"/></svg><b id="streakNow">0</b><span class="vh" id="streakSub"></span></span></span>
       <span><span id="status"></span> <button class="link" id="editAct" type="button">Edit</button></span>
@@ -952,7 +927,7 @@ img,svg{max-width:100%}
   </div>
 
   <div class="view" id="statsView" hidden>
-    <div class="acts" id="schips"></div>
+    <div class="chips" id="schips"></div>
     <div id="sbody"></div>
   </div>
 
@@ -1413,52 +1388,22 @@ function render(){
   state.pop=null;
 }
 
-
-/* ---------- activities as a tidy strip of cards: name, today's tick, streak ---------- */
-var TICK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-function todayDone(x){var t=today0(),m=state.docs[K(x.id,t.getFullYear())];return !!(m&&getE(m,(t.getMonth()+1)+"-"+t.getDate()))}
-function quickToday(x){
-  var t=today0(),y=t.getFullYear(),key=(t.getMonth()+1)+"-"+t.getDate(),en=entriesFor(x.id,y),e=getE(en,key);
-  if(x.type==="done"&&!e){
-    var sb0=streakInfo(x.id).cur;en[key]={};state.pop=x.id+":"+key;saveDoc(x.id,y);render();haptic("medium");
-    showToast(x.name+" crossed off","Undo",function(){var m=entriesFor(x.id,y);delete m[key];saveDoc(x.id,y);render()});
-    celebrateStreak(x.id,sb0);celebrateGoal(x.id);return;
-  }
-  openEntry(x.id,y,key);
-}
-function buildActs(box,a){
-  box.textContent="";
-  var list=visible(),done=list.filter(todayDone).length;
-  var head=el("div","acts-head");
-  var h=el("span",null,"");h.appendChild(el("b",null,"Today"));h.appendChild(document.createTextNode(" · "+done+" of "+list.length+" done"));
-  if(list.length&&done===list.length)h.classList.add("all");
-  var add=el("button","acts-add","+ Add");add.type="button";add.setAttribute("aria-label","Add activity");add.onclick=function(){openActivity(null)};
-  head.appendChild(h);head.appendChild(add);box.appendChild(head);
-  var strip=el("div","acts-strip");strip.setAttribute("role","list");
-  list.forEach(function(x){
-    var card=el("div","act"+(x.id===a.id?" on":"")+(todayDone(x)?" done":""));card.setAttribute("role","listitem");
-    var b=el("button","act-main");b.type="button";b.setAttribute("aria-pressed",x.id===a.id?"true":"false");
-    var ic=el("span","act-ic",x.mark||x.name.trim().charAt(0).toUpperCase());ic.setAttribute("aria-hidden","true");
-    b.appendChild(ic);
-    b.appendChild(el("span","act-name",x.name));
-    var xs=streakInfo(x.id),meta=el("span","act-meta");
-    if(xs.cur){var f=el("span","act-flame");f.innerHTML=FLAME_SVG;meta.appendChild(f);meta.appendChild(document.createTextNode(xs.cur+(xs.cur===1?" day":" days")))}
-    else meta.textContent=todayDone(x)?"Started today":"Not started";
-    b.appendChild(meta);
-    b.onclick=function(){if(x.id===state.active)return;state.active=x.id;state.showAll=false;saveUi();render();swap();pullView()};
-    longPress(b,function(){openActivity(x)});b.title="Long press to edit";
-    var tk=el("button","act-tick");tk.type="button";tk.innerHTML=TICK_SVG;
-    tk.setAttribute("aria-label",todayDone(x)?x.name+": done today, tap to change":"Log "+x.name+" for today");
-    tk.onclick=function(ev){ev.stopPropagation();quickToday(x)};
-    card.appendChild(b);card.appendChild(tk);strip.appendChild(card);
-  });
-  box.appendChild(strip);
-  var on=strip.querySelector(".act.on");
-  if(on)requestAnimationFrame(function(){var l=on.offsetLeft-12;if(l<strip.scrollLeft||l+on.offsetWidth>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=Math.max(0,l)});
-}
 function renderYear(a){
   var y=state.year,en=entriesFor(a.id,y);
-  buildActs($("chips"),a);
+  var chips=$("chips");chips.textContent="";
+  visible().forEach(function(x){
+    var b=el("button","chip");b.type="button";b.style.setProperty("--c",x.color);
+    b.setAttribute("aria-pressed",x.id===a.id?"true":"false");
+    b.appendChild(el("i"));b.appendChild(document.createTextNode(x.name));
+    var xs=streakInfo(x.id);
+    if(xs.cur){var cs=el("span","chip-streak"+(xs.today?" lit":""));cs.innerHTML=FLAME_SVG;cs.appendChild(document.createTextNode(xs.cur));cs.setAttribute("aria-label",xs.cur+" day streak");b.appendChild(cs)}
+    b.onclick=function(){if(x.id===state.active)return;state.active=x.id;state.showAll=false;saveUi();render();swap();pullView()};
+    longPress(b,function(){openActivity(x)});
+    b.title="Long press to edit";
+    chips.appendChild(b);
+  });
+  var add=el("button","chip add","+ Add activity");add.type="button";add.onclick=function(){openActivity(null)};
+  chips.appendChild(add);
   $("archBtn").hidden=!state.activities.some(function(x){return x.archived});
 
   var keys=Object.keys(en),st=$("stats"),sk=streaks(en,y),total=0,cnt=0,tmin=0,maxV=0,cy=y===now.getFullYear();
@@ -1529,7 +1474,7 @@ function buildChips(box,a,after){
 }
 function svgEl(tag,attrs){var e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
 function renderStats(a){
-  buildActs($("schips"),a);
+  buildChips($("schips"),a);
   var y=state.year,en=entriesFor(a.id,y),body=$("sbody");body.textContent="";
   var gs=el("div");body.appendChild(gs);
   if(a.goal)goalCard(a,gs);
