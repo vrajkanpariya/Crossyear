@@ -202,7 +202,7 @@ h2{font-size:11px;font-weight:500;color:var(--muted);margin:6px 0 6px;text-trans
 .btn.danger{color:var(--muted)}
 .list{display:flex;flex-direction:column}
 .list button{display:flex;align-items:center;gap:10px;padding:13px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left}
-.list i{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.list i{width:12px;height:12px;border-radius:50%;background:var(--sig);flex:none}
 .list .nm{flex:1;font-weight:500;overflow-wrap:anywhere}
 .list .vl{color:var(--muted);font-size:13px;text-align:right}
 .list .vl.on{color:var(--ink);font-weight:600}
@@ -1177,7 +1177,7 @@ function onColor(c){
   var r=parseInt(c.substr(1,2),16),g=parseInt(c.substr(3,2),16),b=parseInt(c.substr(5,2),16);
   return (r*299+g*587+b*114)/1000>150?"#000000":"#ffffff";
 }
-function applySig(c){if(!c||c==="#ffe072"||c==="#ff9d96")c="#e0323f";state.sig=c;var st=document.documentElement.style;st.setProperty("--sig",c);st.setProperty("--on-sig",onColor(c))}
+function applySig(c){c="#e0323f";state.sig=c;var st=document.documentElement.style;st.setProperty("--sig",c);st.setProperty("--on-sig",onColor(c))}
 function tint(i){return state.sig}
 async function loadYear(y){
   if(!user||loadedYears[y])return;
@@ -2213,17 +2213,7 @@ function openColors(){
       th.appendChild(b);
     });
     c1.appendChild(th);
-    var sw=el("div","sw big");sw.setAttribute("role","group");sw.setAttribute("aria-label","Signature colour");
-    SIGS.forEach(function(c){
-      var b=el("button");b.type="button";b.style.setProperty("--c",c[1]);b.setAttribute("aria-label",c[0]);
-      b.setAttribute("aria-pressed",c[1]===state.sig?"true":"false");
-      b.onclick=function(){
-        applySig(c[1]);saveSettings();render();haptic("light");
-        Array.prototype.forEach.call(sw.children,function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
-      };
-      sw.appendChild(b);
-    });
-    c1.appendChild(sw);s.appendChild(c1);
+    s.appendChild(c1);
     // reminders (phone app)
     if(NATIVE&&P.LocalNotifications){
       var r=remGet(),c2=el("div","setsec");c2.appendChild(el("h4",null,"Daily reminder"));
