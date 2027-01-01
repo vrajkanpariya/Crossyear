@@ -690,8 +690,17 @@ html.dark .auth .oauth.apple{background:#fff;color:#000;border-color:#fff}
 .sugg p{margin:0;color:var(--muted);font-size:14px;line-height:1.4}
 .sugg .btn{align-self:flex-start}
 .sugg.added .btn{pointer-events:none;opacity:.6}
-.coach-chips{display:flex;gap:6px;flex-wrap:wrap}
-.coach-chips button{border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:99px;padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+.coach-chips{display:flex;flex-direction:column;margin:6px 0 0}
+.coach-try{margin:6px 2px 4px;font-size:13px;color:var(--muted)}
+.coach-chips button{all:unset;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 2px;border-top:1px solid var(--rule);font-size:16px;font-weight:500;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .15s}
+.coach-chips button:last-child{border-bottom:1px solid var(--rule)}
+.coach-chips button svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.35;transition:transform .15s,opacity .15s}
+.coach-chips button:hover svg{opacity:.8;transform:translateX(2px)}
+.coach-chips button.is-pressed{opacity:.55}
+.coach-chips button:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+.sheet.coach{background:#fff!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root.dark .sheet.coach{background:#161618!important}
+.coach-form textarea:focus{outline:none;border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
 .coach-form{display:flex;gap:8px;align-items:flex-end}
 .coach-form textarea{flex:1;resize:none;max-height:120px;min-height:44px;padding:11px 13px;border:1px solid var(--rule);border-radius:22px;background:var(--paper);color:var(--ink);font:inherit;font-size:16px;line-height:1.35}
 .coach-form button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--sig);color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -1787,10 +1796,16 @@ function openCoach(){
     s.appendChild(head);
     var log=el("div","coach-log");log.setAttribute("aria-live","polite");s.appendChild(log);
     var chips=el("div","coach-chips");
-    ["I want to get fitter","Read more books","Sleep better","Learn a language","Drink more water"].forEach(function(t){
-      var c=el("button",null,t);c.type="button";c.onclick=function(){send(t)};chips.appendChild(c);
+    chips.appendChild(el("p","coach-try","Try one"));
+    var have=state.activities.filter(function(a){return !a.archived}).map(function(a){return a.name.toLowerCase()}).join(" ");
+    [["I want to get fitter",/gym|run|walk|workout|fit|sport|swim|yoga/],["Read more books",/read|book/],["Sleep better",/sleep|bed/],
+     ["Learn a language",/german|spanish|french|language|duolingo/],["Drink more water",/water|drink/],["Spend less time on my phone",/phone|screen/],
+     ["Save money each month",/save|money|spend/],["Feel less stressed",/meditat|breath|journal|stress/]]
+    .filter(function(p){return !p[1].test(have)}).slice(0,4).forEach(function(p){
+      var c=el("button");c.type="button";c.appendChild(el("span",null,p[0]));
+      c.insertAdjacentHTML("beforeend",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>');
+      c.onclick=function(){send(p[0])};chips.appendChild(c);
     });
-    s.appendChild(chips);
     var f=el("form","coach-form");
     var ta=el("textarea");ta.rows=1;ta.maxLength=600;ta.placeholder="Describe your goal…";ta.setAttribute("aria-label","Message the coach");
     var go=el("button");go.type="submit";go.setAttribute("aria-label","Send");
@@ -1823,7 +1838,7 @@ function openCoach(){
     }
     function paint(){
       log.textContent="";
-      if(!coachMsgs.length)bubble("ai","Hi! Tell me a goal, like \u201crun a 5K by summer\u201d or \u201cread more\u201d, and I'll help you turn it into a small daily activity to cross off.");
+      if(!coachMsgs.length){bubble("ai","Hi! Tell me a goal and I\u2019ll turn it into one small thing to cross off each day.");log.appendChild(chips)}
       coachMsgs.forEach(function(m){bubble(m.role==="user"?"me":"ai",m.content);if(m.sugg)card(m.sugg)});
       chips.hidden=coachMsgs.length>0;
     }
