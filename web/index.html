@@ -1827,7 +1827,7 @@ function openCoach(){
       var add=el("button","btn primary",exists?"Already in your list":"Add activity");add.type="button";
       if(exists)c.classList.add("added");
       add.onclick=function(){
-        var a={id:crypto.randomUUID(),name:sg.name,type:sg.type,unit:sg.unit||"",mark:sg.mark||"",
+        logUsage("coach_add");var a={id:crypto.randomUUID(),name:sg.name,type:sg.type,unit:sg.unit||"",mark:sg.mark||"",
           color:COLORS[state.activities.length%COLORS.length]};
         state.activities.push(a);state.active=a.id;saveUi();saveMeta();render();pullView();
         c.classList.add("added");add.textContent="Added ✓";haptic("light");

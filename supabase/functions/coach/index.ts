@@ -53,11 +53,12 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method" }, 405, h);
 
   const key = Deno.env.get("ANTHROPIC_API_KEY");
-  if (!key) return json({ error: "not_configured", message: "The coach isn't switched on yet." }, 503, h);
-
   // Who is asking? (JWT is also verified by the gateway.)
   const url = Deno.env.get("SUPABASE_URL")!;
   const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  // private health log for the owner dashboard: no user, no message text
+  const logCall = async (row: Record<string, unknown>) => { try { await admin.from("ai_calls").insert(row); } catch (_) { /* never block the reply */ } };
+  if (!key) { await logCall({ outcome: "not_configured" }); return json({ error: "not_configured", message: "The coach isn't switched on yet." }, 503, h); }
   const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   const { data: u } = await admin.auth.getUser(token);
   if (!u?.user) return json({ error: "auth", message: "Please sign in to use the coach." }, 401, h);
@@ -75,15 +76,16 @@ Deno.serve(async (req) => {
   const system = SYSTEM + (existing.length ? `\nThe person already tracks: ${existing.join(", ")}. Don't suggest a duplicate.` : "");
 
   const { data: left, error: qe } = await admin.rpc("ai_take_quota", { p_user: u.user.id, p_limit: DAILY_LIMIT });
-  if (qe) return json({ error: "server" }, 500, h);
-  if (left < 0) return json({ error: "limit", message: `You've used today's ${DAILY_LIMIT} coach messages. Come back tomorrow!` }, 429, h);
+  if (qe) { await logCall({ outcome: "server" }); return json({ error: "server" }, 500, h); }
+  if (left < 0) { await logCall({ outcome: "limit" }); return json({ error: "limit", message: `You've used today's ${DAILY_LIMIT} coach messages. Come back tomorrow!` }, 429, h); }
 
+  const t0 = Date.now();
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({ model: MODEL, max_tokens: 500, system, tools: TOOLS, messages }),
   });
-  if (!r.ok) { console.error("anthropic", r.status, await r.text()); return json({ error: "upstream", message: "The coach is busy right now. Try again in a moment." }, 502, h); }
+  if (!r.ok) { console.error("anthropic", r.status, await r.text()); await logCall({ outcome: "upstream", status: r.status, ms: Date.now() - t0 }); return json({ error: "upstream", message: "The coach is busy right now. Try again in a moment." }, 502, h); }
   const out = await r.json();
 
   let text = "", suggestion: any = null;
@@ -101,5 +103,6 @@ Deno.serve(async (req) => {
     };
     if (!text.trim()) text = "Here's an activity that fits your goal:";
   }
+  await logCall({ outcome: "ok", status: 200, ms: Date.now() - t0, in_tok: out.usage?.input_tokens ?? null, out_tok: out.usage?.output_tokens ?? null, suggested: !!suggestion });
   return json({ reply: text.trim(), suggestion, left }, 200, h);
 });
