@@ -2216,7 +2216,7 @@ function openArchived(){
       if(!a.archived)return;any=true;
       var wrap=el("div");wrap.style.cssText="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--rule)";
       var dot=el("i");dot.style.setProperty("--c",a.color);wrap.appendChild(dot);
-      wrap.appendChild(el("span","nm",a.name));
+      var nm=el("span","nm",a.name);nm.style.flex="1";wrap.appendChild(nm);
       var re=el("button","link","Restore");re.type="button";
       re.onclick=function(){a.archived=false;saveMeta();render();openArchived()};
       var del=el("button","link","Delete");del.type="button";var armed=false;
@@ -2226,7 +2226,7 @@ function openArchived(){
       };
       wrap.appendChild(re);wrap.appendChild(del);list.appendChild(wrap);
     });
-    if(!any)list.appendChild(el("p","empty","Nothing archived."));
+    if(!any)list.appendChild(el("p","empty","Nothing archived yet. To hide an activity without losing its days, open it, tap Edit, then Archive."));
     s.appendChild(list);
     var row=el("div","row"),ok=el("button","btn primary","Done");ok.type="button";ok.onclick=closeSheet;row.appendChild(ok);
     s.appendChild(row);
@@ -2278,7 +2278,10 @@ function openColors(){
     // data
     var c3=el("div","setsec");c3.appendChild(el("h4",null,"Your data"));
     var ex=el("button","setbtn");ex.type="button";ex.innerHTML="Export all entries (CSV)<span aria-hidden=\"true\">›</span>";
-    ex.onclick=function(){exportCSV(ex)};c3.appendChild(ex);s.appendChild(c3);
+    ex.onclick=function(){exportCSV(ex)};c3.appendChild(ex);
+    var nArch=state.activities.filter(function(x){return x.archived}).length;
+    var ab=el("button","setbtn");ab.type="button";ab.innerHTML="Archived activities<span aria-hidden=\"true\">"+(nArch?nArch+" ":"")+"›</span>";
+    ab.onclick=openArchived;c3.insertBefore(ab,ex);s.appendChild(c3);
     // help
     var c5=el("div","setsec");c5.appendChild(el("h4",null,"Help"));
     var fb=el("button","setbtn");fb.type="button";fb.innerHTML="Send feedback<span aria-hidden=\"true\">›</span>";
